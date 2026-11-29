@@ -1,0 +1,195 @@
+1) Design an automation framework from scratch?
+
+1. Requirement analysis: Understand the application and identify automation opportunities.
+2. Tool selection: Select Playwright based on application requirements.
+3. Project setup: Initialize Node.js, install Playwright, and configure the environment.
+4. Framework architecture: Define folder structure and framework design patterns.
+5. POM implementation: Create separate page classes for different application modules.
+6. Reusable utilities: Develop common methods for waits, dates, API calls, and validations.
+7. Test data management: Maintain test data separately.
+8. Configuration: Support multiple environments.
+9. Execution: Configure parallel execution, retries, and browser selection.
+10. Reporting: Configure HTML reports, screenshots, videos, and traces.
+11. CI/CD: Integrate automation execution into Jenkins or GitHub Actions.
+12. Maintenance: Continuously improve framework performance and stability.
+Example folder structure:
+AutomationFramework/
+│
+├── tests/
+│   ├── login.spec.js
+│   ├── dashboard.spec.js
+│   └── user.spec.js
+│
+├── pages/
+│   ├── LoginPage.js
+│   ├── DashboardPage.js
+│   └── UserPage.js
+│
+├── fixtures/
+│   └── testFixture.js
+│
+├── utils/
+│   ├── apiHelper.js
+│   ├── testDataHelper.js
+│   └── commonUtils.js
+│
+├── test-data/
+│   └── users.json
+│
+├── config/
+│   └── config.js
+│
+├── playwright.config.js
+│
+└── package.json
+
+2) different types of automation frameworks?
+There are several commonly used automation frameworks.
+Framework	Explanation
+Linear / Record and Playback	Records and plays back test steps.
+Modular Framework	Divides application into independent modules.
+Data-Driven Framework	Executes the same test with multiple datasets.
+Keyword-Driven Framework	Uses predefined keywords to execute test actions.
+Hybrid Framework	Combines multiple framework approaches.
+BDD Framework	Uses business-readable scenarios such as Given, When, Then.
+
+Example: Data-driven framework
+const users = [
+    { username: 'user1', password: 'pass1' },
+    { username: 'user2', password: 'pass2' },
+    { username: 'user3', password: 'pass3' }
+];
+
+for (const user of users) {
+    test(`Login test for ${user.username}`, async ({ page }) => {
+        await page.goto('/login');
+
+        await page.locator('#username').fill(user.username);
+        await page.locator('#password').fill(user.password);
+        await page.locator('#login').click();
+    });
+}
+
+3) Page Object Model (POM) and its advantages.
+POM is a design pattern in which each application page or component is represented by a separate class or module.
+
+It maintains a separation between test logic and page locators/actions.
+
+Example: LoginPage.js
+class LoginPage {
+    constructor(page) {
+        this.page = page;
+        this.username = page.locator('#username');
+        this.password = page.locator('#password');
+        this.loginButton = page.locator('#login');
+    }
+
+    async login(username, password) {
+        await this.username.fill(username);
+        await this.password.fill(password);
+        await this.loginButton.click();
+    }
+}
+
+module.exports = { LoginPage };
+
+
+Test file:
+const { test, expect } = require('@playwright/test');
+const { LoginPage } = require('../pages/LoginPage');
+
+test('Verify successful login', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await page.goto('/login');
+
+    await loginPage.login('admin', 'password');
+
+    await expect(page).toHaveURL(/dashboard/);
+});
+
+
+Advantages:
+- Code reusability.
+- Easy maintenance.
+- Less code duplication.
+- Better readability.
+- Separation of concerns.
+- Easier application changes
+
+4) difference between POM and Page Factory?
+POM	Page Factory
+Design pattern for organizing page-specific code.	A mechanism traditionally provided by Selenium to initialize page elements.
+Can be implemented manually.	Uses annotations such as @FindBy in Java Selenium.
+Supports Selenium and Playwright implementations.	Commonly associated with Selenium Java.
+Locators can be stored as properties or methods.	Uses element initialization mechanisms.
+
+POM example – Selenium Java:
+public class LoginPage {
+
+    WebDriver driver;
+
+    By username = By.id("username");
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void enterUsername(String value) {
+        driver.findElement(username).sendKeys(value);
+    }
+}
+
+
+Page Factory example – Selenium Java:
+public class LoginPage {
+
+    WebDriver driver;
+
+    @FindBy(id = "username")
+    WebElement username;
+
+    public LoginPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+}
+
+
+Interview point: Page Factory is not a replacement for POM. It is one way to initialize page elements within a POM implementation. Playwright does not have Selenium's built-in PageFactory mechanism.
+
+5) Playwright automation framework
+Test Scripts: Contains test scenarios and validation logic.
+
+
+
+Page Objects: Maintains page locators and reusable page actions.
+
+
+
+Fixtures: Used for managing browser, page, authentication, and test setup.
+
+
+
+Test Data: Maintains test data separately using JSON files or environment-specific data.
+
+
+
+Utilities: Contains reusable methods such as date handling, API helpers, and common validations.
+
+
+
+Configuration: Maintains base URLs, browser settings, timeouts, and environment-specific configurations.
+
+
+
+API Automation: Uses Playwright APIRequestContext for API requests and response validation.
+
+
+
+Reports: Uses Playwright HTML reports, screenshots, traces, and execution logs.
+
+
+
+CI/CD Integration: Executes automated test suites through CI/CD pipelines.
+
