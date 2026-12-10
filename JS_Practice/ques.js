@@ -19,3 +19,28 @@ let duplicates = arr.filter((num, index) =>
   arr.indexOf(num) !== index
   );
 console.log([...new Set(duplicates)]);
+
+
+//abcxyabc
+
+function lastnonRep(str){
+  if(typeof str !== 'string' || str.length === 0) {
+    return "Invalid Input";
+  }
+  let count = {};
+  for (let char of str) {
+    count[char] = (count[char] || 0) +1;
+    
+  }
+  for (let i =str.length - 1; i>=0; i--){
+    if(count[str[i]] === 1){
+      return str[i];
+    }
+  }
+  return null;
+  
+}
+console.log(lastnonRep("abcxyabc"));
+console.log(lastnonRep(null));
+console.log(lastnonRep("    "));
+
